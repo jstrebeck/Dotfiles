@@ -1,5 +1,5 @@
 {
-  "layer": "bottom",
+  "layer": "top",
   "position": "bottom",
   "height": 24,
   "spacing": 5,
@@ -7,6 +7,6 @@
   "modules-center": ["sway/window"],
   "modules-right": ["cpu","memory","battery","pulseaudio","clock","tray"],
   "clock": {
-    "format": "{: %I:%M %p   %m/%d/%Y}"
+    "format": " {:%I:%M %p   %m/%d/%Y}"
   },
 }

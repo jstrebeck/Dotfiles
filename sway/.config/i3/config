@@ -22,6 +22,12 @@ font pango:JetBrainsMonoNerdFont-Medium 8
 # text rendering and scalability on retina/hidpi displays (thanks to pango).
 #font pango:DejaVu Sans Mono 8
 
+# Push session env vars into the systemd user manager and DBus activation
+# environment. Without this, services like xdg-desktop-portal-gtk fail with
+# "cannot open display" on startup, which makes waybar hang at startup.
+exec systemctl --user import-environment DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
+exec dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
+
 # Start XDG autostart .desktop files using dex. See also
 # https://wiki.archlinux.org/index.php/XDG_Autostart
 exec --no-startup-id dex --autostart --environment i3
@@ -157,7 +163,7 @@ bindsym $mod+Shift+c reload
 # restart i3 inplace (preserves your layout/session, can be used to upgrade i3)
 bindsym $mod+Shift+r restart
 # exit i3 (logs you out of your X session)
-bindsym $mod+Shift+e exec "i3-nagbar -t warning -m 'You pressed the exit shortcut. Do you really want to exit i3? This will end your X session.' -B 'Yes, exit i3' 'i3-msg exit'"
+bindsym $mod+Shift+e exec "swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit sway? This will end your session.' -B 'Yes, exit sway' 'swaymsg exit'"
 
 # resize window (you can also use the mouse for that)
 mode "resize" {
@@ -192,7 +198,9 @@ bindsym $mod+r mode "resize"
 #         status_command i3status
 # }
 
-bar swaybar_command waybar
+bar {
+    swaybar_command waybar
+}
 
 
 set $rosewater #f5e0dc
@@ -239,7 +247,7 @@ gaps inner 12
 gaps outer 1
 
 #Wallpaper
-output * background /home/jstrebeck/Documents/wallpapers/forest.jpg fill
+output * background /home/vba2/Documents/wallpapers/forest.jpg fill
 
 exec {
     gsettings set org.gnome.desktop.interface gtk-theme 'Sweet-Dark-v40'
@@ -267,19 +275,30 @@ input "9610:8230:Glorious_Glorious_Wireless_Dongle" {
        pointer_accel -0.4 # set mouse sensitivity (between -1 and 1)
 }
 
+input "9610:8227:Glorious_Model_D_Wireless" {
+       accel_profile "flat"
+       pointer_accel -0.4 # more negative = slower; range -1 to 1
+}
+
 input "1133:49271:Logitech_USB_Optical_Mouse" {
        accel_profile "flat" # disable mouse acceleration (enabled by default; to set it manually, use "adaptive" instead of "flat")
        pointer_accel -0.1 # set mouse sensitivity (between -1 and 1)
 }
 
 #monitor config
-output eDP-2 pos 0 0
-output DP-2 pos 1920 0
-output DP-1 pos 4480 0
+# Identified by make/model/serial so the two identical HPs don't swap if cables move.
+# HP 25es — left
+output "Hewlett Packard HP 25es 3CM7140688   " mode 1920x1080@60Hz position 0,1219
+# LG UltraGear — center
+output "LG Electronics LG ULTRAGEAR 012NTUWAH750" mode 2560x1440@144Hz position 1920,1080
+# HP 25es — right
+output "Hewlett Packard HP 25es 3CM7140687   " mode 1920x1080@60Hz position 4480,1219
+# Dell P2417H — top
+output "Dell Inc. DELL P2417H FMXNR72A1JHB" mode 1920x1080@60Hz position 2279,0
 
 
 ##Wrokspace
-workspace 1 output DP-2
+workspace 1 output "LG Electronics LG ULTRAGEAR 012NTUWAH750"
 workspace 2 output DP-2
 workspace 3 output DP-1
 workspace 4 output eDP-2
